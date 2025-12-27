@@ -1,49 +1,41 @@
 import streamlit as st
-import pickle
 import numpy as np
+import joblib
+import os
 
-# Load trained model
-model = pickle.load(open("wine_quality_model.pkl", "rb"))
+# Load trained model safely
+MODEL_PATH = "wine_quality_model.pkl"
 
-st.set_page_config(page_title="Wine Quality Prediction", layout="centered")
+if not os.path.exists(MODEL_PATH):
+    st.error("❌ Model file not found: wine_quality_model.pkl")
+    st.stop()
+
+model = joblib.load(MODEL_PATH)
 
 st.title("🍷 Wine Quality Prediction App")
-st.write("Enter the chemical properties of wine to predict its quality")
+st.write("Enter wine chemical properties to predict quality")
 
 # Input fields
-fixed_acidity = st.number_input("Fixed Acidity", value=7.9)
-volatile_acidity = st.number_input("Volatile Acidity", value=0.35)
-citric_acid = st.number_input("Citric Acid", value=0.46)
-residual_sugar = st.number_input("Residual Sugar", value=3.6)
-chlorides = st.number_input("Chlorides", value=0.078)
-free_sulfur_dioxide = st.number_input("Free Sulfur Dioxide", value=15)
-total_sulfur_dioxide = st.number_input("Total Sulfur Dioxide", value=37)
-density = st.number_input("Density", value=0.9973, format="%.4f")
-pH = st.number_input("pH", value=3.35)
-sulphates = st.number_input("Sulphates", value=0.86)
-alcohol = st.number_input("Alcohol", value=12.8)
+fixed_acidity = st.number_input("Fixed Acidity", value=7.4)
+volatile_acidity = st.number_input("Volatile Acidity", value=0.7)
+citric_acid = st.number_input("Citric Acid", value=0.0)
+residual_sugar = st.number_input("Residual Sugar", value=1.9)
+chlorides = st.number_input("Chlorides", value=0.076)
+free_sulfur = st.number_input("Free Sulfur Dioxide", value=11.0)
+total_sulfur = st.number_input("Total Sulfur Dioxide", value=34.0)
+density = st.number_input("Density", value=0.9978)
+pH = st.number_input("pH", value=3.15)
+sulphates = st.number_input("Sulphates", value=0.56)
+alcohol = st.number_input("Alcohol", value=9.4)
 
 # Predict button
 if st.button("Predict Wine Quality"):
-    sample_data = np.array([[fixed_acidity,
-                              volatile_acidity,
-                              citric_acid,
-                              residual_sugar,
-                              chlorides,
-                              free_sulfur_dioxide,
-                              total_sulfur_dioxide,
-                              density,
-                              pH,
-                              sulphates,
-                              alcohol]])
+    sample_data = np.array([
+        fixed_acidity, volatile_acidity, citric_acid,
+        residual_sugar, chlorides, free_sulfur,
+        total_sulfur, density, pH, sulphates, alcohol
+    ]).reshape(1, -1)
 
-    prediction = model.predict(sample_data)[0]
+    prediction = model.predict(sample_data)
 
-    st.success(f"🍷 Predicted Wine Quality Score: **{prediction}**")
-
-    if prediction >= 7:
-        st.write("✅ This is a **Good Quality Wine**")
-    elif prediction >= 5:
-        st.write("⚠️ This is an **Average Quality Wine**")
-    else:
-        st.write("❌ This is a **Low Quality Wine**")
+    st.success(f"🍷 Predicted Wine Quality: {prediction[0]}")
